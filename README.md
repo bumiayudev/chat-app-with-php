@@ -13,7 +13,9 @@ dan reload aplikasi
 4. akses aplikasi di : http://localhost:4000
 
 Atau restart semua layanan:
-pkill nginx; pkill php-fpm; pkill -f "php bin/server.php"
-nginx -p /var/www/html/chat-app-with-php -c etc/nginx.conf
-php-fpm8.4 -y /var/www/html/chat-app-with-php/etc/php-fpm.conf
-php /var/www/html/chat-app-with-php/bin/server.php &
+
+``` pkill nginx; pkill php-fpm; ```
+``` pkill -f "php bin/server.php" ```
+``` nginx -p /var/www/html/chat-app-with-php -c etc/nginx.conf ```
+``` php-fpm8.4 -y /var/www/html/chat-app-with-php/etc/php-fpm.conf ```
+``` php /var/www/html/chat-app-with-php/bin/server.php & ```
