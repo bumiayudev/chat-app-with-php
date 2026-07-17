@@ -1,38 +1,30 @@
 <?php
 
-//verify.php
+session_start();
 
 $error = '';
 
-session_start();
-
-if(isset($_GET['code']))
-{
+if (isset($_GET['code'])) {
     require_once('database/ChatUser.php');
 
     $user_object = new ChatUser;
-
     $user_object->setUserVerificationCode($_GET['code']);
 
-    if($user_object->is_valid_email_verification_code())
-    {
+    if ($user_object->is_valid_email_verification_code()) {
         $user_object->setUserStatus('Enable');
 
-        if($user_object->enable_user_account())
-        {
-            $_SESSION['success_message'] = 'Your Email Successfully verify, now you can login into this chat Application';
-
+        if ($user_object->enable_user_account()) {
+            $_SESSION['success_message'] = 'Your email has been verified. You can now login.';
             header('location:index.php');
+            exit;
+        } else {
+            $error = 'Something went wrong, try again.';
         }
-        else
-        {
-            $error = 'Something went wrong try again....';
-        }
+    } else {
+        $error = 'Invalid verification code.';
     }
-    else
-    {
-        $error = 'Something went wrong try again....';
-    }
+} else {
+    $error = 'No verification code provided.';
 }
 
 ?>
@@ -41,36 +33,26 @@ if(isset($_GET['code']))
 <html lang="en">
 
 <head>
-
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
-
     <title>Email Verify | PHP Chat Application using Websocket</title>
-
-    <!-- Bootstrap core CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-
-    <!-- Bootstrap core JavaScript -->
-    <script src="https://code.jquery.com/jquery-3.5.1.js" integrity="sha256-QWo7LDvxbWT2tbbQ97B53yJnYU3WhH/C8ycbRAkjPDc=" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.0.1/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.0.1/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 
 <body>
-
-    <div class="containter">
-        <br />
-        <br />
-        <h1 class="text-center">PHP Chat Application using Websocket</h1>
-        
+    <div class="container">
+        <br /><br />
+        <h1 class="text-center">PHP Chat Application using WebSocket</h1>
         <div class="row justify-content-md-center">
             <div class="col col-md-4 mt-5">
-            	<div class="alert alert-danger">
-            		<h2><?php echo $error; ?></h2>
-            	</div>
+                <?php if ($error != ''): ?>
+                    <div class="alert alert-danger">
+                        <h5><?php echo $error; ?></h5>
+                        <a href="index.php" class="btn btn-primary mt-2">Back to Login</a>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

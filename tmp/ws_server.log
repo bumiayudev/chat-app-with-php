@@ -1,0 +1,55 @@
+Chat WebSocket Server Started
+New connection! (51)
+User 1 registered on connection 51
+Connection 51 has disconnected
+New connection! (84)
+User 1 registered on connection 84
+New connection! (87)
+User 2 registered on connection 87
+Connection 84 has disconnected
+New connection! (97)
+User 1 registered on connection 97
+Connection 97 has disconnected
+Connection 87 has disconnected
+New connection! (100)
+User 1 registered on connection 100
+Connection 100 has disconnected
+New connection! (103)
+User 1 registered on connection 103
+Connection 103 has disconnected
+New connection! (106)
+User 1 registered on connection 106
+Connection 106 has disconnected
+New connection! (109)
+User 1 registered on connection 109
+Connection 109 has disconnected
+New connection! (112)
+User 1 registered on connection 112
+Connection 112 has disconnected
+New connection! (115)
+User 2 registered on connection 115
+Connection 115 has disconnected
+New connection! (118)
+User 2 registered on connection 118
+Connection 118 has disconnected
+New connection! (121)
+User 2 registered on connection 121
+Connection 121 has disconnected
+New connection! (124)
+User 2 registered on connection 124
+New connection! (127)
+User 3 registered on connection 127
+New connection! (132)
+User 3 registered on connection 132
+Connection 132 has disconnected
+Connection 127 has disconnected
+New connection! (137)
+User 3 registered on connection 137
+Connection 137 has disconnected
+New connection! (140)
+User 3 registered on connection 140
+Connection 124 has disconnected
+New connection! (143)
+User 2 registered on connection 143
+Connection 143 has disconnected
+Connection 140 has disconnected

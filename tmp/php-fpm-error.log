@@ -1,0 +1,9 @@
+[18-Jul-2026 01:18:00] NOTICE: [pool chatapp] 'user' directive is ignored when FPM is not running as root
+[18-Jul-2026 01:18:00] NOTICE: [pool chatapp] 'group' directive is ignored when FPM is not running as root
+[18-Jul-2026 01:18:00] NOTICE: fpm is running, pid 31953
+[18-Jul-2026 01:18:00] NOTICE: ready to handle connections
+[18-Jul-2026 01:18:00] NOTICE: systemd monitor interval set to 10000ms
+[18-Jul-2026 02:03:53] NOTICE: [pool chatapp] 'user' directive is ignored when FPM is not running as root
+[18-Jul-2026 02:03:53] NOTICE: [pool chatapp] 'group' directive is ignored when FPM is not running as root
+[18-Jul-2026 02:03:53] ERROR: unable to bind listening socket for address '127.0.0.1:9000': Address already in use (98)
+[18-Jul-2026 02:03:53] ERROR: FPM initialization failed

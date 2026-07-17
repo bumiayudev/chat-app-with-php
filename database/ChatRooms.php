@@ -1,96 +1,132 @@
-<?php 
-	
+<?php
+
 class ChatRooms
 {
-	private $chat_id;
-	private $user_id;
-	private $message;
-	private $created_on;
-	protected $connect;
+    private $chat_id;
+    private $from_userid;
+    private $to_userid;
+    private $message;
+    private $created_on;
+    protected $connect;
 
-	public function setChatId($chat_id)
-	{
-		$this->chat_id = $chat_id;
-	}
+    public function setChatId($chat_id)
+    {
+        $this->chat_id = $chat_id;
+    }
 
-	function getChatId()
-	{
-		return $this->chat_id;
-	}
+    function getChatId()
+    {
+        return $this->chat_id;
+    }
 
-	function setUserId($user_id)
-	{
-		$this->user_id = $user_id;
-	}
+    function setFromUserId($from_userid)
+    {
+        $this->from_userid = $from_userid;
+    }
 
-	function getUserId()
-	{
-		return $this->user_id;
-	}
+    function getFromUserId()
+    {
+        return $this->from_userid;
+    }
 
-	function setMessage($message)
-	{
-		$this->message = $message;
-	}
+    function setToUserId($to_userid)
+    {
+        $this->to_userid = $to_userid;
+    }
 
-	function getMessage()
-	{
-		return $this->message;
-	}
+    function getToUserId()
+    {
+        return $this->to_userid;
+    }
 
-	function setCreatedOn($created_on)
-	{
-		$this->created_on = $created_on;
-	}
+    function setMessage($message)
+    {
+        $this->message = $message;
+    }
 
-	function getCreatedOn()
-	{
-		return $this->created_on;
-	}
+    function getMessage()
+    {
+        return $this->message;
+    }
 
-	public function __construct()
-	{
-		require_once("Database_connection.php");
+    function setCreatedOn($created_on)
+    {
+        $this->created_on = $created_on;
+    }
 
-		$database_object = new Database_connection;
+    function getCreatedOn()
+    {
+        return $this->created_on;
+    }
 
-		$this->connect = $database_object->connect();
-	}
+    public function __construct()
+    {
+        require_once(__DIR__ . "/Database_connection.php");
+        $database_object = new Database_connection;
+        $this->connect = $database_object->connect();
+    }
 
-	function save_chat()
-	{
-		$query = "
-		INSERT INTO chatrooms 
-			(userid, msg, created_on) 
-			VALUES (:userid, :msg, :created_on)
-		";
+    function save_chat()
+    {
+        $query = "
+            INSERT INTO chatrooms (from_userid, to_userid, msg, created_on)
+            VALUES (:from_userid, :to_userid, :msg, :created_on)
+        ";
 
-		$statement = $this->connect->prepare($query);
+        $statement = $this->connect->prepare($query);
+        $statement->bindParam(':from_userid', $this->from_userid);
+        $statement->bindParam(':to_userid', $this->to_userid);
+        $statement->bindParam(':msg', $this->message);
+        $statement->bindParam(':created_on', $this->created_on);
+        $statement->execute();
+    }
 
-		$statement->bindParam(':userid', $this->user_id);
+    function get_chat_data_between_users($user1, $user2)
+    {
+        $query = "
+            SELECT c.*, u.user_name AS sender_name
+            FROM chatrooms c
+            INNER JOIN chat_user_table u ON u.user_id = c.from_userid
+            WHERE (c.from_userid = :user1 AND c.to_userid = :user2)
+               OR (c.from_userid = :user2 AND c.to_userid = :user1)
+            ORDER BY c.id ASC
+        ";
 
-		$statement->bindParam(':msg', $this->message);
+        $statement = $this->connect->prepare($query);
+        $statement->bindParam(':user1', $user1);
+        $statement->bindParam(':user2', $user2);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-		$statement->bindParam(':created_on', $this->created_on);
+    function get_all_chat_data()
+    {
+        $query = "
+            SELECT c.*, u.user_name AS sender_name
+            FROM chatrooms c
+            INNER JOIN chat_user_table u ON u.user_id = c.from_userid
+            ORDER BY c.id ASC
+        ";
 
-		$statement->execute();
-	}
+        $statement = $this->connect->prepare($query);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-	function get_all_chat_data()
-	{
-		$query = "
-		SELECT * FROM chatrooms 
-			INNER JOIN chat_user_table 
-			ON chat_user_table.user_id = chatrooms.userid 
-			ORDER BY chatrooms.id ASC
-		";
+    function get_last_message_between_users($user1, $user2)
+    {
+        $query = "
+            SELECT msg, created_on FROM chatrooms
+            WHERE (from_userid = :user1 AND to_userid = :user2)
+               OR (from_userid = :user2 AND to_userid = :user1)
+            ORDER BY id DESC
+            LIMIT 1
+        ";
 
-		$statement = $this->connect->prepare($query);
-
-		$statement->execute();
-
-		return $statement->fetchAll(PDO::FETCH_ASSOC);
-	}
+        $statement = $this->connect->prepare($query);
+        $statement->bindParam(':user1', $user1);
+        $statement->bindParam(':user2', $user2);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
 }
-	
-?>

@@ -1,88 +1,113 @@
 <?php
 
-//Chat.php
-
 namespace MyApp;
 use Ratchet\MessageComponentInterface;
 use Ratchet\ConnectionInterface;
+
 require dirname(__DIR__) . "/database/ChatUser.php";
 require dirname(__DIR__) . "/database/ChatRooms.php";
 
 class Chat implements MessageComponentInterface {
     protected $clients;
+    protected $userMap;
 
     public function __construct() {
         $this->clients = new \SplObjectStorage;
-        echo 'Server Started';
+        $this->userMap = [];
+        echo "Chat WebSocket Server Started\n";
     }
 
     public function onOpen(ConnectionInterface $conn) {
-        // Store the new connection to send messages to later
-        echo 'Server Started';
         $this->clients->attach($conn);
-
         echo "New connection! ({$conn->resourceId})\n";
     }
 
     public function onMessage(ConnectionInterface $from, $msg) {
-        $numRecv = count($this->clients) - 1;
-        echo sprintf('Connection %d sending message "%s" to %d other connection%s' . "\n"
-            , $from->resourceId, $msg, $numRecv, $numRecv == 1 ? '' : 's');
-
         $data = json_decode($msg, true);
 
+        if (!is_array($data)) {
+            return;
+        }
+
+        if (isset($data['type']) && $data['type'] === 'register') {
+            $userId = intval($data['userId']);
+            $this->userMap[$from->resourceId] = $userId;
+
+            echo "User {$userId} registered on connection {$from->resourceId}\n";
+
+            $this->broadcastUserList();
+            return;
+        }
+
+        if (!isset($data['userId']) || !isset($data['toUserId']) || !isset($data['msg'])) {
+            return;
+        }
+
+        $fromUserId = intval($data['userId']);
+        $toUserId = intval($data['toUserId']);
+        $message = $data['msg'];
+
+        if (empty($message) || $fromUserId <= 0 || $toUserId <= 0) {
+            return;
+        }
+
         $chat_object = new \ChatRooms;
-
-        $chat_object->setUserId($data['userId']);
-
-        $chat_object->setMessage($data['msg']);
-
-        $chat_object->setCreatedOn(date("Y-m-d h:i:s"));
-
+        $chat_object->setFromUserId($fromUserId);
+        $chat_object->setToUserId($toUserId);
+        $chat_object->setMessage($message);
+        $chat_object->setCreatedOn(date("Y-m-d H:i:s"));
         $chat_object->save_chat();
 
         $user_object = new \ChatUser;
-
-        $user_object->setUserId($data['userId']);
-
+        $user_object->setUserId($fromUserId);
         $user_data = $user_object->get_user_data_by_id();
-
         $user_name = $user_data['user_name'];
 
-        $data['dt'] = date("d-m-Y h:i:s");
-
+        $response = [
+            'fromUserId' => $fromUserId,
+            'toUserId'   => $toUserId,
+            'from'       => $user_name,
+            'msg'        => $message,
+            'dt'         => date("d-m-Y H:i:s"),
+        ];
 
         foreach ($this->clients as $client) {
-            /*if ($from !== $client) {
-                // The sender is not the receiver, send to each client connected
-                $client->send($msg);
-            }*/
+            $clientUserId = isset($this->userMap[$client->resourceId]) ? $this->userMap[$client->resourceId] : 0;
 
-            if($from == $client)
-            {
-                $data['from'] = 'Me';
+            if ($clientUserId === $fromUserId || $clientUserId === $toUserId) {
+                if ($clientUserId === $fromUserId) {
+                    $response['from'] = 'Me';
+                } else {
+                    $response['from'] = $user_name;
+                }
+                $client->send(json_encode($response));
             }
-            else
-            {
-                $data['from'] = $user_name;
-            }
-
-            $client->send(json_encode($data));
         }
     }
 
     public function onClose(ConnectionInterface $conn) {
-        // The connection is closed, remove it, as we can no longer send it messages
+        unset($this->userMap[$conn->resourceId]);
         $this->clients->detach($conn);
-
         echo "Connection {$conn->resourceId} has disconnected\n";
+
+        $this->broadcastUserList();
     }
 
     public function onError(ConnectionInterface $conn, \Exception $e) {
         echo "An error has occurred: {$e->getMessage()}\n";
-
         $conn->close();
     }
-}
 
-?>
+    protected function broadcastUserList() {
+        $onlineUsers = array_values($this->userMap);
+
+        $response = [
+            'type'         => 'user_list',
+            'onlineUsers'  => $onlineUsers,
+        ];
+
+        foreach ($this->clients as $client) {
+            $client->send(json_encode($response));
+        }
+    }
+}
